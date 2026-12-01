@@ -1,0 +1,60 @@
+name: Deploy Hugging Face Space
+
+# دیپلوی خودکار نسخهٔ Space: هر تغییر در huggingface-space/ → آپلود خودکار به
+# https://huggingface.co/spaces/amirmotefaker/persian-doc-upscaler
+# پیش‌نیاز یک‌باره: secret با نام HF_TOKEN (توکن Write از huggingface.co/settings/tokens)
+
+on:
+  push:
+    branches: [main]
+    paths: ["huggingface-space/**", ".github/workflows/deploy-hf-space.yml"]
+  workflow_dispatch:
+
+concurrency:
+  group: hf-space
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install huggingface_hub
+        run: pip install "huggingface_hub>=0.26"
+
+      - name: Create Space (first run) and upload
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: |
+          python - <<'PY'
+          import os
+          from huggingface_hub import HfApi
+
+          api = HfApi(token=os.environ["HF_TOKEN"])
+          repo_id = "amirmotefaker/persian-doc-upscaler"
+
+          # ساخت Space اگر وجود ندارد (idempotent)
+          try:
+              api.repo_info(repo_id, repo_type="space")
+              print("Space exists:", repo_id)
+          except Exception:
+              api.create_repo(repo_id, repo_type="space", space_sdk="gradio",
+                              private=False, exist_ok=True)
+              print("Space created:", repo_id)
+
+          api.upload_folder(
+              folder_path="huggingface-space",
+              repo_id=repo_id,
+              repo_type="space",
+              commit_message="deploy: sync from GitHub (Persian-Doc-Image-Upscaler)",
+          )
+          print("Uploaded. Live at: https://huggingface.co/spaces/" + repo_id)
+          PY
+
+      - name: Job summary
+        run: echo "🚀 Space sync done → https://huggingface.co/spaces/amirmotefaker/persian-doc-upscaler" >> $GITHUB_STEP_SUMMARY
