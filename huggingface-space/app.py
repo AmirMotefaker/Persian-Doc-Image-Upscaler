@@ -12,6 +12,15 @@ import fitz  # PyMuPDF
 import gradio as gr
 from PIL import Image
 
+# ---------- ZeroGPU (اختیاری) ----------
+# روی Hugging Face ZeroGPU (سخت‌افزار رایگان zero-a10g) تابع سنگین با دکوریتور
+# spaces.GPU اجرا می‌شود تا از GPU استفاده کند؛ بیرون از HF همان تابع روی CPU اجرا می‌شود.
+try:
+    import spaces  # noqa: F401 — فقط روی ZeroGPU در دسترس است
+    _spaces_gpu = spaces.GPU
+except Exception:
+    _spaces_gpu = None
+
 # ---------- lazy engines ----------
 _upsampler = None
 _ocr = None
@@ -47,7 +56,7 @@ def get_ocr():
 
 
 # ---------- pipeline ----------
-def enhance_persian_image(img_cv):
+def _enhance_persian_image(img_cv):
     output, _ = get_upsampler().enhance(img_cv, outscale=4)
     gray = cv2.cvtColor(output, cv2.COLOR_BGR2GRAY)
     blurred = cv2.GaussianBlur(gray, (0, 0), 2.0)
@@ -56,6 +65,13 @@ def enhance_persian_image(img_cv):
         sharpened, 255, cv2.ADAPTIVE_THRESH_GAUSSIAN_C, cv2.THRESH_BINARY, 11, 2
     )
     return cv2.cvtColor(binary, cv2.COLOR_GRAY2BGR)
+
+
+# روی ZeroGPU همان تابع با سهمیهٔ GPU اجرا می‌شود (۱۲۰ ثانیه برای PDF چندصفحه‌ای)
+if _spaces_gpu is not None:
+    enhance_persian_image = _spaces_gpu(duration=120)(_enhance_persian_image)
+else:
+    enhance_persian_image = _enhance_persian_image
 
 
 def run_ocr(path):

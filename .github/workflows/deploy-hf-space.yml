@@ -36,7 +36,7 @@ jobs:
           from huggingface_hub import HfApi
 
           api = HfApi(token=os.environ["HF_TOKEN"])
-          repo_id = "amirmotefaker/persian-doc-upscaler"
+          repo_id = "amirmotefaker/Persian-Doc-Image-Upscaler"
 
           # ساخت Space اگر وجود ندارد (idempotent)
           try:
@@ -51,10 +51,11 @@ jobs:
               folder_path="huggingface-space",
               repo_id=repo_id,
               repo_type="space",
+              ignore_patterns=["__pycache__**", "*.pyc"],
               commit_message="deploy: sync from GitHub (Persian-Doc-Image-Upscaler)",
           )
           print("Uploaded. Live at: https://huggingface.co/spaces/" + repo_id)
           PY
 
       - name: Job summary
-        run: echo "🚀 Space sync done → https://huggingface.co/spaces/amirmotefaker/persian-doc-upscaler" >> $GITHUB_STEP_SUMMARY
+        run: echo "🚀 Space sync done → https://huggingface.co/spaces/amirmotefaker/Persian-Doc-Image-Upscaler" >> $GITHUB_STEP_SUMMARY
