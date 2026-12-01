@@ -4,7 +4,7 @@ emoji: 🖼️
 colorFrom: indigo
 colorTo: blue
 sdk: gradio
-sdk_version: 4.44.1
+sdk_version: 6.26.0
 python_version: '3.10'
 app_file: app.py
 pinned: true
@@ -24,4 +24,4 @@ short_description: افزایش کیفیت ۴برابری تصویر و PDF فا
 - بارگذاری مدل‌ها **lazy** است (فقط در اولین درخواست) → شروع سرد Space کوتاه‌تر
 - اتصال صریح به `0.0.0.0:7860` (الزام Spaces)
 - سازگار با **ZeroGPU**: تابع ارتقای کیفیت با دکوریتور `spaces.GPU` روی GPU رایگان اجرا می‌شود؛ بیرون از HF همان کد روی CPU کار می‌کند
-- `python_version: 3.10` — سازگار با `torch==2.0.1` و `paddlepaddle==2.6.1`
+- `python_version: 3.10` — سازگار با `torch==2.8.0` (الزام ZeroGPU) و `paddlepaddle==2.6.2`

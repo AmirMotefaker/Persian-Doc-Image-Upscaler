@@ -172,7 +172,7 @@ with gr.Blocks(theme=gr.themes.Soft(primary_hue="blue"), title="Persian Doc Upsc
                 btn_i = gr.Button("🚀 افزایش کیفیت و استخراج متن", variant="primary")
             with gr.Column():
                 out_img = gr.Image(type="numpy", label="تصویر بهبودیافته (۴ برابر)")
-                out_txt = gr.Textbox(label="متن استخراج‌شده", lines=8, show_copy_button=True)
+                out_txt = gr.Textbox(label="متن استخراج‌شده", lines=8)
         btn_i.click(process_image_file, inputs=inp, outputs=[out_img, out_txt])
 
     with gr.Tab("پردازش PDF"):
@@ -182,10 +182,10 @@ with gr.Blocks(theme=gr.themes.Soft(primary_hue="blue"), title="Persian Doc Upsc
                 btn_p = gr.Button("🚀 پردازش PDF و استخراج متن", variant="primary")
             with gr.Column():
                 out_pdf = gr.File(label="PDF بهبودیافته (دانلود)")
-                out_txt_p = gr.Textbox(label="متن استخراج‌شده از تمام صفحات", lines=12, show_copy_button=True)
+                out_txt_p = gr.Textbox(label="متن استخراج‌شده از تمام صفحات", lines=12)
         btn_p.click(process_pdf_file, inputs=inp_p, outputs=[out_pdf, out_txt_p])
 
 if __name__ == "__main__":
     # روی Spaces (از جمله ZeroGPU) gradio خودش server_name/port را از env می‌گیرد؛
     # پاس دادن صریح 0.0.0.0 در محیط ZeroGPU باعث خطای «localhost is not accessible» می‌شود.
-    demo.launch(max_threads=2, show_error=True)
+    demo.launch(show_error=True)
