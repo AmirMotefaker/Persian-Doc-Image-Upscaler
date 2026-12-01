@@ -21,6 +21,20 @@ try:
 except Exception:
     _spaces_gpu = None
 
+# ---------- سازگاری basicsr با torchvision جدید ----------
+# basicsr 1.4.2 از ماژول حذف‌شدهٔ functional_tensor وارد می‌کند؛ shim می‌سازیم
+# تا import روی torchvision ≥ 0.17 (الزام torch 2.8 / ZeroGPU) نشکند.
+try:
+    import sys as _sys
+    import types as _types
+    import torchvision.transforms.functional as _tvf
+    if 'torchvision.transforms.functional_tensor' not in _sys.modules:
+        _ft = _types.ModuleType('torchvision.transforms.functional_tensor')
+        _ft.rgb_to_grayscale = _tvf.rgb_to_grayscale
+        _sys.modules['torchvision.transforms.functional_tensor'] = _ft
+except Exception:
+    pass
+
 # ---------- lazy engines ----------
 _upsampler = None
 _ocr = None
