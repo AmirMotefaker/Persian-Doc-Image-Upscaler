@@ -186,6 +186,6 @@ with gr.Blocks(theme=gr.themes.Soft(primary_hue="blue"), title="Persian Doc Upsc
         btn_p.click(process_pdf_file, inputs=inp_p, outputs=[out_pdf, out_txt_p])
 
 if __name__ == "__main__":
-    demo.launch(server_name="0.0.0.0", server_port=7860,
-                max_threads=2,
-                show_error=True)
+    # روی Spaces (از جمله ZeroGPU) gradio خودش server_name/port را از env می‌گیرد؛
+    # پاس دادن صریح 0.0.0.0 در محیط ZeroGPU باعث خطای «localhost is not accessible» می‌شود.
+    demo.launch(max_threads=2, show_error=True)
